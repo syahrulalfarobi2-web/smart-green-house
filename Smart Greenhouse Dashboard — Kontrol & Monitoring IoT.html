@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Greenhouse Dashboard — Kontrol & Monitoring IoT</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f4f7f5;
+      --brand: #065f46;
+      --brand-accent: #059669;
+      --brand-soft: #ecfdf5;
+    }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* ================= DARK THEME ================= */
+    html.dark {
+      --bg-page: #0b1411;
+      color-scheme: dark;
+    }
+    html.dark body {
+      background-color: var(--bg-page);
+      color: #e2e8f0;
+    }
+    html.dark header {
+      background-color: rgba(15, 27, 23, 0.92) !important;
+      border-color: #1f332c !important;
+    }
+    html.dark nav {
+      border-color: #1f332c !important;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/95 {
+      background-color: #12211c !important;
+      color: #e2e8f0;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70 {
+      background-color: #162922 !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #1b3129 !important;
+    }
+    html.dark .bg-slate-200 {
+      background-color: #243f35 !important;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover {
+      background-color: #223b32 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-300 {
+      border-color: #243b33 !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1f332c !important;
+    }
+    html.dark .text-slate-900 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-800 {
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-600 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-slate-500 {
+      color: #7c938a !important;
+    }
+    html.dark .text-slate-400 {
+      color: #647d74 !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/70 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark .bg-emerald-100 {
+      background-color: rgba(16, 185, 129, 0.22) !important;
+    }
+    html.dark .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-900,
+    html.dark .text-emerald-700 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .bg-sky-50 {
+      background-color: rgba(14, 165, 233, 0.14) !important;
+    }
+    html.dark .bg-sky-100 {
+      background-color: rgba(14, 165, 233, 0.22) !important;
+    }
+    html.dark .text-sky-700,
+    html.dark .text-sky-800,
+    html.dark .text-sky-900 {
+      color: #7dd3fc !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.15) !important;
+    }
+    html.dark .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.22) !important;
+    }
+    html.dark .border-amber-200 {
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark .text-amber-700,
+    html.dark .text-amber-800 {
+      color: #fcd34d !important;
+    }
+    html.dark .bg-violet-50 {
+      background-color: rgba(139, 92, 246, 0.16) !important;
+    }
+    html.dark .text-violet-700 {
+      color: #c4b5fd !important;
+    }
+    html.dark .bg-orange-50 {
+      background-color: rgba(249, 115, 22, 0.16) !important;
+    }
+    html.dark .text-orange-700 {
+      color: #fdba74 !important;
+    }
+    html.dark .bg-indigo-50 {
+      background-color: rgba(99, 102, 241, 0.16) !important;
+    }
+    html.dark .text-indigo-700 {
+      color: #a5b4fc !important;
+    }
+    html.dark .bg-red-50 {
+      background-color: rgba(239, 68, 68, 0.16) !important;
+    }
+    html.dark .border-red-200 {
+      border-color: rgba(239, 68, 68, 0.4) !important;
+    }
+    html.dark .text-red-700,
+    html.dark .text-red-800 {
+      color: #fca5a5 !important;
+    }
+    html.dark input[type="text"] {
+      background-color: #0e1a16 !important;
+      color: #f1f5f9 !important;
+      border-color: #29453b !important;
+    }
+    html.dark #rtdb-json-preview {
+      color: #a7f3d0 !important;
+    }
+    html.dark .tab-btn.border-emerald-700 {
+      border-color: #34d399 !important;
+      color: #6ee7b7 !important;
+    }
+    .rc-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .rc-btn:active, .rc-btn.active {
+      transform: scale(0.95);
+      background-color: #059669 !important;
+      color: #ffffff !important;
+      border-color: #047857 !important;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .rc-stop:active, .rc-stop.active {
+      transform: scale(0.94);
+      background-color: #b91c1c !important;
+    }
+    .grid-cell {
+      transition: all 0.18s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="range"] {
+      accent-color: #059669;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .live-dot {
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim {
+      animation: toast-in 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="sprout" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">Smart Greenhouse</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">2x ESP32 • Firebase RTDB • Rover & Irigasi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-mode-badge" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer" title="Atur koneksi Firebase">
+          <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-500 live-dot"></span>
+          <span id="conn-label">Simulasi</span>
+        </button>
+
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200" id="esp1-pill">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+          <span>ESP32-1: Online</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200" id="esp2-pill">
+          <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+          <span>ESP32-2: Online</span>
+        </div>
+
+        <button id="btn-theme-toggle" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer" title="Ganti tema terang / gelap">
+          <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+          <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+          <span id="theme-label" class="hidden sm:inline">Gelap</span>
+        </button>
+
+        <button id="btn-open-config" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Firebase</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB BAR -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-slate-100">
+      <button type="button" data-tab="overview" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-700 text-emerald-800 transition cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Ringkasan</span>
+      </button>
+      <button type="button" data-tab="pumps" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition cursor-pointer">
+        <i data-lucide="droplets" class="w-4 h-4"></i>
+        <span>Pompa & Otomasi</span>
+      </button>
+      <button type="button" data-tab="rover" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition cursor-pointer">
+        <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+        <span>Kendali Rover</span>
+      </button>
+      <button type="button" data-tab="logs" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition cursor-pointer">
+        <i data-lucide="scroll-text" class="w-4 h-4"></i>
+        <span>Riwayat & Log</span>
+        <span id="log-count-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- WARNING BANNER IF TANK EMPTY -->
+    <div id="tank-warning-banner" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex items-center justify-between gap-3 text-red-800 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 shrink-0"></i>
+        <span><strong>Tandon Air Kosong!</strong> Pengaman float switch (GPIO 33) memutus pompa air secara otomatis.</span>
+      </div>
+      <button type="button" id="btn-refill-banner" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition shrink-0 cursor-pointer">Isi Tandon</button>
+    </div>
+
+    <!-- =================== TAB 1: RINGKASAN =================== -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <!-- Status Strip Mobile + Quick Controls -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm flex items-center gap-3">
+          <div id="ov-water-icon" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+            <i data-lucide="waves" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500">Pompa Air</p>
+            <p id="ov-water-state" class="text-sm font-bold text-slate-800">MATI</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm flex items-center gap-3">
+          <div id="ov-fert-icon" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+            <i data-lucide="flask-conical" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500">Pompa Pupuk</p>
+            <p id="ov-fert-state" class="text-sm font-bold text-slate-800">MATI</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm flex items-center gap-3">
+          <div id="ov-tank-icon" class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500">Tandon Air</p>
+            <p id="ov-tank-state" class="text-sm font-bold text-emerald-700">TERISI</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+            <i data-lucide="navigation" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium text-slate-500">Posisi Rover</p>
+            <p class="text-sm font-bold text-slate-800"><span id="ov-rover-pos">A1</span> <span class="text-xs font-normal text-slate-500" id="ov-rover-cmd">• STOP</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Sensor Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- Moisture -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Kelembapan</span>
+            <i data-lucide="droplet" class="w-4 h-4 text-sky-600"></i>
+          </div>
+          <div class="my-2">
+            <span id="val-moisture" class="text-2xl font-bold text-slate-900 tabular-nums">55.0</span>
+            <span class="text-xs font-medium text-slate-500">%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-moisture" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 55%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">Target: <span id="lbl-target-moisture" class="font-semibold text-slate-700">50%</span></p>
+        </div>
+
+        <!-- Nitrogen -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Nitrogen (N)</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">NPK</span>
+          </div>
+          <div class="my-2">
+            <span id="val-n" class="text-2xl font-bold text-slate-900 tabular-nums">45</span>
+            <span class="text-xs font-medium text-slate-500">mg/kg</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-n" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 45%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">Target: <span id="lbl-target-n" class="font-semibold text-slate-700">40</span> mg/kg</p>
+        </div>
+
+        <!-- Phosphorus -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Fosfor (P)</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">NPK</span>
+          </div>
+          <div class="my-2">
+            <span id="val-p" class="text-2xl font-bold text-slate-900 tabular-nums">25</span>
+            <span class="text-xs font-medium text-slate-500">mg/kg</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-p" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 35%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">RS485 MAX485</p>
+        </div>
+
+        <!-- Potassium -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Kalium (K)</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-50 text-violet-700">NPK</span>
+          </div>
+          <div class="my-2">
+            <span id="val-k" class="text-2xl font-bold text-slate-900 tabular-nums">50</span>
+            <span class="text-xs font-medium text-slate-500">mg/kg</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-k" class="h-full bg-violet-500 rounded-full transition-all duration-300" style="width: 50%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">RS485 MAX485</p>
+        </div>
+
+        <!-- pH -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">pH Tanah</span>
+            <i data-lucide="test-tube-2" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <div class="my-2">
+            <span id="val-ph" class="text-2xl font-bold text-slate-900 tabular-nums">6.5</span>
+            <span class="text-xs font-medium text-slate-500">pH</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-ph" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 65%"></div>
+          </div>
+          <p id="lbl-ph-status" class="text-[11px] text-emerald-700 font-medium mt-1.5">Optimal (6.0–7.0)</p>
+        </div>
+
+        <!-- Temperature -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Suhu Tanah</span>
+            <i data-lucide="thermometer" class="w-4 h-4 text-orange-500"></i>
+          </div>
+          <div class="my-2">
+            <span id="val-temp" class="text-2xl font-bold text-slate-900 tabular-nums">28.0</span>
+            <span class="text-xs font-medium text-slate-500">°C</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-temp" class="h-full bg-orange-400 rounded-full transition-all duration-300" style="width: 56%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">Update: <span id="lbl-last-seen">Baru saja</span></p>
+        </div>
+      </div>
+
+      <!-- Chart + Quick Control Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Tren Sensor Real-Time</h2>
+              <p class="text-xs text-slate-500">Pembacaan otomatis ESP32-1 setiap 3 detik</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium">Kelembapan %</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Nitrogen</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 font-medium">Suhu °C</span>
+            </div>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="sensorChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Kontrol Cepat</h2>
+              <span id="ov-mode-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 uppercase">AUTO</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">Mode saat ini menentukan apakah ESP32-2 mengatur pompa secara otomatis dengan histeresis atau manual dari web.</p>
+
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              <button type="button" id="ov-btn-auto" class="py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-emerald-700 text-white border-emerald-700">Auto</button>
+              <button type="button" id="ov-btn-manual" class="py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">Manual</button>
+            </div>
+
+            <div class="space-y-2.5">
+              <button type="button" id="ov-toggle-water" class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-xs font-semibold text-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="droplets" class="w-4 h-4 text-sky-600"></i> Pompa Air (GPIO 26)</span>
+                <span id="ov-toggle-water-txt" class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">OFF</span>
+              </button>
+
+              <button type="button" id="ov-toggle-fert" class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-xs font-semibold text-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="flask-conical" class="w-4 h-4 text-emerald-600"></i> Pompa Pupuk (GPIO 27)</span>
+                <span id="ov-toggle-fert-txt" class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">OFF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-slate-500">
+              Histeresis stop: <strong id="ov-stop-moisture" class="text-slate-800">62%</strong>
+            </div>
+            <button type="button" data-goto-tab="rover" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer">
+              <span>Buka Kendali Rover</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== TAB 2: POMPA & OTOMASI =================== -->
+    <section id="tab-pumps" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Pompa Air & Pupuk Manual Control -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Kontrol Aktuator (ESP32-2)</h2>
+              <p class="text-xs text-slate-500">Relay 2-Channel Active LOW • GPIO 26 & GPIO 27</p>
+            </div>
+            <div class="flex rounded-xl bg-slate-100 p-1">
+              <button type="button" id="pm-btn-auto" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-emerald-700 text-white shadow-sm">Auto</button>
+              <button type="button" id="pm-btn-manual" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">Manual</button>
+            </div>
+          </div>
+
+          <!-- Water pump box -->
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                  <i data-lucide="waves" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Pompa Air DC 12V</h3>
+                  <p class="text-[11px] text-slate-500">Relay Ch-1 • Dilindungi Float Switch</p>
+                </div>
+              </div>
+              <span id="pm-water-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">MATI</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="pm-water-on" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Nyalakan Air</button>
+              <button type="button" id="pm-water-off" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer">Matikan</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/70">
+              <span class="text-slate-500">Cooldown peresapan: <strong id="pm-water-cd" class="text-slate-800">Siap</strong></span>
+              <button type="button" id="btn-sim-tank" class="text-emerald-700 font-semibold hover:underline cursor-pointer">Simulasi: Kosongkan Tandon</button>
+            </div>
+          </div>
+
+          <!-- Fertilizer pump box -->
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="flask-conical" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Pompa Pupuk Peristaltik 12V</h3>
+                  <p class="text-[11px] text-slate-500">Relay Ch-2 • Timeout Anti-Overdosis</p>
+                </div>
+              </div>
+              <span id="pm-fert-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">MATI</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="pm-fert-on" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Injeksi Pupuk</button>
+              <button type="button" id="pm-fert-off" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer">Matikan</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/70">
+              <span class="text-slate-500">Status timer: <strong id="pm-fert-timer" class="text-slate-800">Siap</strong></span>
+              <span class="text-slate-500">Batas dosis: <strong id="pm-fert-limit" class="text-slate-800">5 dtk</strong></span>
+            </div>
+          </div>
+
+          <div id="sim-dry-row" class="rounded-xl border border-dashed border-slate-300 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600">Uji cepat logika otomatis (Mode Simulasi):</span>
+            <div class="flex gap-2">
+              <button type="button" id="btn-sim-dry" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold hover:bg-amber-200 transition cursor-pointer">Tanah Kering</button>
+              <button type="button" id="btn-sim-low-n" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200 transition cursor-pointer">Kurang N</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Threshold & Safeguard Settings -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Ambang Batas & Pengaman Wajib</h2>
+            <p class="text-xs text-slate-500">Tersinkron ke node <code>/greenhouse/control</code></p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="inp-target-moisture" class="font-semibold text-slate-700">Target Kelembapan Tanah</label>
+                <span class="font-bold text-sky-700"><span id="dsp-target-moisture">50</span>% <span class="text-slate-400 font-normal">(Stop: <span id="dsp-stop-moisture">62</span>%)</span></span>
+              </div>
+              <input id="inp-target-moisture" type="range" min="15" max="80" value="50" class="w-full" />
+              <p class="text-[11px] text-slate-500 mt-0.5">Histeresis otomatis: pompa mati saat mencapai <code>min(max(target + 12, 30), 95)%</code>.</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="inp-target-n" class="font-semibold text-slate-700">Target Nitrogen (N)</label>
+                <span class="font-bold text-emerald-700"><span id="dsp-target-n">40</span> mg/kg</span>
+              </div>
+              <input id="inp-target-n" type="range" min="10" max="120" value="40" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="inp-fert-dur" class="font-semibold text-slate-700">Durasi Maks. Pompa Pupuk (Anti-Overdosis)</label>
+                <span class="font-bold text-emerald-700"><span id="dsp-fert-dur">5</span> detik</span>
+              </div>
+              <input id="inp-fert-dur" type="range" min="1" max="15" value="5" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="inp-cooldown" class="font-semibold text-slate-700">Jeda Peresapan / Cooldown</label>
+                <span class="font-bold text-slate-700"><span id="dsp-cooldown">10</span> detik</span>
+              </div>
+              <input id="inp-cooldown" type="range" min="3" max="120" value="10" class="w-full" />
+            </div>
+          </div>
+
+          <button type="button" id="btn-save-control" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-900 transition cursor-pointer flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan & Kirim Parameter Kontrol</span>
+          </button>
+
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 text-xs text-emerald-900 space-y-1">
+            <p class="font-semibold flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i> Proteksi Aktif pada Firmware ESP32-2</p>
+            <ul class="list-disc list-inside text-[11px] text-emerald-800 space-y-0.5">
+              <li>Timeout pompa pupuk otomatis sesuai <code>fert_duration_sec</code> (1–15 dtk).</li>
+              <li>Cooldown wajib menunggu <code>cooldown_sec</code> (3–120 dtk) sebelum menyala ulang.</li>
+              <li>Histeresis kelembapan mencegah relay berkedip cepat di sekitar ambang batas.</li>
+              <li>Float switch menghentikan pompa air seketika saat tandon kosong.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== TAB 3: KENDALI ROVER =================== -->
+    <section id="tab-rover" class="tab-panel hidden space-y-4">
+      <!-- RC REMOTE STYLE PANEL -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Remote RC Rover (L298N)</h2>
+            <p class="text-xs text-slate-500">Tahan tombol untuk bergerak, lepas untuk STOP • Keyboard: <code>W/A/S/D</code> atau Panah, <code>Spasi</code> STOP</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="rover-failsafe-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Failsafe 800ms: Siap</span>
+            <button type="button" id="btn-sim-disconnect" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer">Uji Putus WiFi</button>
+          </div>
+        </div>
+
+        <!-- Remote Layout: Left (Maju/Mundur) | Center (PWM + STOP) | Right (Kiri/Kanan) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center bg-slate-900 text-white rounded-2xl p-4 sm:p-6 shadow-inner">
+          <!-- LEFT: Maju / Mundur -->
+          <div class="flex md:flex-col items-center justify-center gap-3">
+            <button type="button" data-cmd="forward" class="rc-btn w-full md:w-36 h-16 sm:h-20 rounded-2xl bg-slate-800 border-2 border-slate-700 hover:border-emerald-500 flex flex-col items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="arrow-up" class="w-6 h-6"></i>
+              <span class="text-xs font-bold tracking-wide">MAJU</span>
+            </button>
+            <button type="button" data-cmd="backward" class="rc-btn w-full md:w-36 h-16 sm:h-20 rounded-2xl bg-slate-800 border-2 border-slate-700 hover:border-emerald-500 flex flex-col items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="arrow-down" class="w-6 h-6"></i>
+              <span class="text-xs font-bold tracking-wide">MUNDUR</span>
+            </button>
+          </div>
+
+          <!-- CENTER: Status, Speed Slider, Emergency Stop -->
+          <div class="flex flex-col items-center justify-center gap-4 px-2">
+            <div class="text-center">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Perintah Aktif</p>
+              <p id="rc-cmd-display" class="text-xl sm:text-2xl font-extrabold tracking-widest text-emerald-400 mt-0.5">STOP</p>
+            </div>
+
+            <div class="w-full max-w-xs space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300 font-medium">Kecepatan PWM</span>
+                <span id="rc-speed-val" class="font-bold text-emerald-400 tabular-nums">180 / 255</span>
+              </div>
+              <input id="rc-speed-slider" type="range" min="0" max="255" value="180" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>0 (Pelan)</span>
+                <span>180 (Normal)</span>
+                <span>255 (Maks)</span>
+              </div>
+            </div>
+
+            <button type="button" id="btn-emergency-stop" class="rc-stop w-full max-w-[180px] py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm tracking-wider shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="octagon-alert" class="w-5 h-5"></i>
+              <span>EMERGENCY STOP</span>
+            </button>
+          </div>
+
+          <!-- RIGHT: Kiri / Kanan -->
+          <div class="flex items-center justify-center gap-3">
+            <button type="button" data-cmd="left" class="rc-btn w-full md:w-32 h-16 sm:h-20 rounded-2xl bg-slate-800 border-2 border-slate-700 hover:border-emerald-500 flex flex-col items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="arrow-left" class="w-6 h-6"></i>
+              <span class="text-xs font-bold tracking-wide">KIRI</span>
+            </button>
+            <button type="button" data-cmd="right" class="rc-btn w-full md:w-32 h-16 sm:h-20 rounded-2xl bg-slate-800 border-2 border-slate-700 hover:border-emerald-500 flex flex-col items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="arrow-right" class="w-6 h-6"></i>
+              <span class="text-xs font-bold tracking-wide">KANAN</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTO PATROL GRID A1 - C4 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Peta Patroli Otomatis (Grid A1–C4)</h2>
+              <p class="text-xs text-slate-500">Klik petak untuk memilih rute pengukuran tanah, atau gunakan Preset Zig-Zag.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-preset-zigzag" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">Preset Zig-Zag</button>
+              <button type="button" id="btn-clear-route" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <div id="patrol-grid" class="grid grid-cols-4 gap-2 sm:gap-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 pt-1">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-700 inline-block"></span> Posisi Rover</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Titik Rute Dipilih</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-300 inline-block"></span> Sudah Diukur</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Status Patroli</h3>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Posisi Sekarang</span>
+                <strong id="patrol-pos" class="text-slate-900">A1</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Status</span>
+                <strong id="patrol-status" class="text-slate-700">Siaga</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Urutan Rute</span>
+                <strong id="patrol-count" class="text-emerald-700">0 titik</strong>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 mb-1.5">Antrean Waypoint:</p>
+              <div id="patrol-route-chips" class="flex flex-wrap gap-1.5 min-h-[28px] text-[11px]">
+                <span class="text-slate-400 italic">Pilih petak di peta atau klik Preset Zig-Zag</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <button type="button" id="btn-start-patrol" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Mulai Patroli Otomatis</span>
+            </button>
+            <button type="button" id="btn-stop-patrol" class="w-full py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition hidden cursor-pointer">
+              Hentikan Patroli
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== TAB 4: RIWAYAT & LOG =================== -->
+    <section id="tab-logs" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Riwayat Aktivitas & Pengaman</h2>
+            <p class="text-xs text-slate-500">Catatan kejadian sensor, siklus pompa, patroli rover, dan pemicu failsafe</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+            <button type="button" id="btn-clear-logs" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Bersihkan</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-3 font-semibold w-24">Waktu</th>
+                <th class="py-2 pr-3 font-semibold w-24">Kategori</th>
+                <th class="py-2 font-semibold">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl w-full mx-auto px-3 sm:px-6 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+    <span>Smart Greenhouse IoT Dashboard • Struktur RTDB <code>/greenhouse</code></span>
+    <span>ESP32-1 (Sensor NPK + Capacitive) & ESP32-2 (Relay + L298N)</span>
+  </footer>
+
+  <!-- FIREBASE CONFIG MODAL -->
+  <div id="config-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Koneksi Firebase Realtime Database</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Gunakan <strong>Simulasi</strong> untuk uji coba tanpa alat, atau isi kredensial Firebase untuk mode live (Anonymous Auth).</p>
+        </div>
+        <button type="button" id="btn-close-config" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="fb-api-key" class="block font-semibold text-slate-700 mb-1">Web API Key</label>
+          <input id="fb-api-key" type="text" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]" />
+        </div>
+        <div>
+          <label for="fb-auth-domain" class="block font-semibold text-slate-700 mb-1">Auth Domain</label>
+          <input id="fb-auth-domain" type="text" placeholder="project-id.firebaseapp.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]" />
+        </div>
+        <div>
+          <label for="fb-db-url" class="block font-semibold text-slate-700 mb-1">Database URL</label>
+          <input id="fb-db-url" type="text" placeholder="https://project-id-default-rtdb.asia-southeast1.firebasedatabase.app/" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]" />
+        </div>
+        <div>
+          <label for="fb-project-id" class="block font-semibold text-slate-700 mb-1">Project ID</label>
+          <input id="fb-project-id" type="text" placeholder="project-id" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]" />
+        </div>
+      </div>
+
+      <div id="fb-error-box" class="hidden rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700"></div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button type="button" id="btn-connect-fb" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">Hubungkan Firebase Live</button>
+        <button type="button" id="btn-use-sim" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">Pakai Simulasi</button>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-700">Struktur Awal JSON (Import ke RTDB)</span>
+          <button type="button" id="btn-copy-json" class="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer">Salin JSON</button>
+        </div>
+        <pre id="rtdb-json-preview" class="text-[10px] leading-relaxed font-mono text-slate-600 overflow-x-auto"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2"></div>
+
+  <script>
+    (() => {
+      // ================== INITIAL STATE (matches PDF JSON schema) ==================
+      const GRID_ROWS = ['A', 'B', 'C'];
+      const GRID_COLS = [1, 2, 3, 4];
+      const ZIGZAG_PRESET = ['A1', 'A2', 'A3', 'A4', 'B4', 'B3', 'B2', 'B1', 'C1', 'C2', 'C3', 'C4'];
+
+      const state = {
+        liveMode: false,
+        fbHandle: null,
+        activeTab: 'overview',
+        sensor: {
+          moisture: 55.0,
+          nitrogen: 45,
+          phosphorus: 25,
+          potassium: 50,
+          ph: 6.5,
+          temp: 28.0,
+          last_seen: Math.floor(Date.now() / 1000)
+        },
+        control: {
+          mode: 'auto',
+          water_pump: false,
+          fertilizer_pump: false,
+          target_moisture: 50,
+          target_n: 40,
+          fert_duration_sec: 5,
+          cooldown_sec: 10
+        },
+        car: {
+          mode: 'manual',
+          cmd: 'stop',
+          speed: 180,
+          pos: 'A1',
+          auto_running: false,
+          last_seen: 0
+        },
+        status: {
+          esp2_last_seen: Math.floor(Date.now() / 1000),
+          water_tank_ok: true
+        },
+        // Simulation internal timers
+        sim: {
+          fertStartedAt: 0,
+          fertCooldownUntil: 0,
+          waterCooldownUntil: 0,
+          lastCmdHeartbeat: 0,
+          lastCarCmdSentAt: 0,
+          disconnectSim: false
+        },
+        patrol: {
+          route: ['A1', 'A2', 'A3', 'A4', 'B4', 'B3', 'B2', 'B1'],
+          index: 0,
+          running: false,
+          timer: null,
+          readings: {}
+        },
+        history: {
+          labels: [],
+          moisture: [],
+          nitrogen: [],
+          temp: []
+        },
+        logs: []
+      };
+
+      const RTDB_TEMPLATE = {
+        greenhouse: {
+          sensor: { moisture: 55, nitrogen: 45, phosphorus: 25, potassium: 50, ph: 6.5, temp: 28.0, last_seen: 0 },
+          control: { mode: 'auto', water_pump: false, fertilizer_pump: false, target_moisture: 50, target_n: 40, fert_duration_sec: 5, cooldown_sec: 10 },
+          car: { mode: 'manual', cmd: 'stop', speed: 180, pos: 'A1', auto_running: false, last_seen: 0 },
+          status: { esp2_last_seen: 0, water_tank_ok: true }
+        }
+      };
+
+      // Seed initial chart points so chart is never blank
+      (function seedHistory() {
+        const now = new Date();
+        const baseM = [52, 53, 54, 54.5, 55.2, 55.0];
+        const baseN = [43, 44, 44, 45, 45, 45];
+        const baseT = [27.4, 27.6, 27.8, 27.9, 28.1, 28.0];
+        for (let i = 5; i >= 0; i--) {
+          const t = new Date(now.getTime() - i * 3000);
+          state.history.labels.push(formatTimeShort(t));
+          state.history.moisture.push(baseM[5 - i]);
+          state.history.nitrogen.push(baseN[5 - i]);
+          state.history.temp.push(baseT[5 - i]);
+        }
+      })();
+
+      // ================== HELPERS ==================
+      function formatTimeShort(d) {
+        return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      }
+
+      function addLog(category, message) {
+        const entry = {
+          time: formatTimeShort(new Date()),
+          category,
+          message
+        };
+        state.logs.unshift(entry);
+        if (state.logs.length > 80) state.logs.pop();
+        renderLogs();
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          info: 'bg-slate-900 text-white border-slate-700',
+          success: 'bg-emerald-800 text-white border-emerald-700',
+          warning: 'bg-amber-600 text-white border-amber-500',
+          danger: 'bg-red-700 text-white border-red-600'
+        };
+        const el = document.createElement('div');
+        el.className = `toast-anim pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-lg ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+      }
+
+      function stopMoistureThreshold() {
+        return clamp(Number(state.control.target_moisture) + 12, 30, 95);
+      }
+
+      function saveConfigLocal(cfg) {
+        try {
+          localStorage.setItem('sg_fb_config', JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      function loadConfigLocal() {
+        try {
+          const raw = localStorage.getItem('sg_fb_config');
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('JSON struktur RTDB disalin ke clipboard.', 'success');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('JSON struktur RTDB disalin ke clipboard.', 'success');
+        } catch (e) {
+          showToast('Gagal menyalin otomatis. Salin manual dari kotak JSON.', 'warning');
+        }
+        ta.remove();
+      }
+
+      // ================== CHART.JS INIT ==================
+      let sensorChart = null;
+      function initChart() {
+        const canvas = document.getElementById('sensorChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+        sensorChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: state.history.labels,
+            datasets: [
+              {
+                label: 'Kelembapan (%)',
+                data: state.history.moisture,
+                borderColor: '#0284c7',
+                backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.35,
+                fill: true
+              },
+              {
+                label: 'Nitrogen (mg/kg)',
+                data: state.history.nitrogen,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(5, 150, 105, 0.06)',
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.35,
+                fill: false
+              },
+              {
+                label: 'Suhu (°C)',
+                data: state.history.temp,
+                borderColor: '#f97316',
+                backgroundColor: 'rgba(249, 115, 22, 0.05)',
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.35,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                padding: 10,
+                cornerRadius: 8
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { maxTicksLimit: 6, font: { size: 10 }, color: '#64748b' }
+              },
+              y: {
+                beginAtZero: true,
+                suggestedMax: 100,
+                grid: { color: '#f1f5f9' },
+                ticks: { font: { size: 10 }, color: '#64748b' }
+              }
+            }
+          }
+        });
+      }
+
+      function pushChartPoint() {
+        const label = formatTimeShort(new Date());
+        state.history.labels.push(label);
+        state.history.moisture.push(Number(state.sensor.moisture.toFixed(1)));
+        state.history.nitrogen.push(Number(state.sensor.nitrogen));
+        state.history.temp.push(Number(state.sensor.temp.toFixed(1)));
+        if (state.history.labels.length > 20) {
+          state.history.labels.shift();
+          state.history.moisture.shift();
+          state.history.nitrogen.shift();
+          state.history.temp.shift();
+        }
+        if (sensorChart) sensorChart.update('none');
+      }
+
+      // ================== RENDERING ==================
+      function renderAll() {
+        const s = state.sensor;
+        const c = state.control;
+        const car = state.car;
+        const now = Date.now();
+
+        // Connection badge
+        const connDot = document.getElementById('conn-dot');
+        const connLabel = document.getElementById('conn-label');
+        const modeBadge = document.getElementById('btn-mode-badge');
+        if (state.liveMode) {
+          connDot.className = 'w-2 h-2 rounded-full bg-emerald-500 live-dot';
+          connLabel.textContent = 'Firebase Live';
+          modeBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+        } else {
+          connDot.className = 'w-2 h-2 rounded-full bg-amber-500 live-dot';
+          connLabel.textContent = 'Simulasi';
+          modeBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer';
+        }
+
+        // Tank warning banner
+        const banner = document.getElementById('tank-warning-banner');
+        banner.classList.toggle('hidden', !!state.status.water_tank_ok);
+
+        // Overview status cards
+        const ovWaterState = document.getElementById('ov-water-state');
+        const ovWaterIcon = document.getElementById('ov-water-icon');
+        ovWaterState.textContent = c.water_pump ? 'MENYALA' : 'MATI';
+        ovWaterState.className = `text-sm font-bold ${c.water_pump ? 'text-sky-700' : 'text-slate-800'}`;
+        ovWaterIcon.className = `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${c.water_pump ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-500'}`;
+
+        const ovFertState = document.getElementById('ov-fert-state');
+        const ovFertIcon = document.getElementById('ov-fert-icon');
+        ovFertState.textContent = c.fertilizer_pump ? 'MENYALA' : 'MATI';
+        ovFertState.className = `text-sm font-bold ${c.fertilizer_pump ? 'text-emerald-700' : 'text-slate-800'}`;
+        ovFertIcon.className = `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${c.fertilizer_pump ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`;
+
+        const ovTankState = document.getElementById('ov-tank-state');
+        const ovTankIcon = document.getElementById('ov-tank-icon');
+        ovTankState.textContent = state.status.water_tank_ok ? 'TERISI' : 'KOSONG';
+        ovTankState.className = `text-sm font-bold ${state.status.water_tank_ok ? 'text-emerald-700' : 'text-red-700'}`;
+        ovTankIcon.className = `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${state.status.water_tank_ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-100 text-red-700'}`;
+
+        document.getElementById('ov-rover-pos').textContent = car.pos || 'A1';
+        document.getElementById('ov-rover-cmd').textContent = `• ${(car.cmd || 'stop').toUpperCase()}`;
+
+        // Sensor values & bars
+        document.getElementById('val-moisture').textContent = Number(s.moisture).toFixed(1);
+        document.getElementById('bar-moisture').style.width = `${clamp(s.moisture, 0, 100)}%`;
+        document.getElementById('lbl-target-moisture').textContent = `${c.target_moisture}%`;
+
+        document.getElementById('val-n').textContent = Math.round(s.nitrogen);
+        document.getElementById('bar-n').style.width = `${clamp((s.nitrogen / 120) * 100, 0, 100)}%`;
+        document.getElementById('lbl-target-n').textContent = c.target_n;
+
+        document.getElementById('val-p').textContent = Math.round(s.phosphorus);
+        document.getElementById('bar-p').style.width = `${clamp((s.phosphorus / 100) * 100, 0, 100)}%`;
+
+        document.getElementById('val-k').textContent = Math.round(s.potassium);
+        document.getElementById('bar-k').style.width = `${clamp((s.potassium / 120) * 100, 0, 100)}%`;
+
+        document.getElementById('val-ph').textContent = Number(s.ph).toFixed(1);
+        document.getElementById('bar-ph').style.width = `${clamp((s.ph / 14) * 100, 0, 100)}%`;
+        const phStatus = document.getElementById('lbl-ph-status');
+        if (s.ph >= 6.0 && s.ph <= 7.0) {
+          phStatus.textContent = 'Optimal (6.0–7.0)';
+          phStatus.className = 'text-[11px] text-emerald-700 font-medium mt-1.5';
+        } else if (s.ph < 6.0) {
+          phStatus.textContent = 'Cenderung Asam';
+          phStatus.className = 'text-[11px] text-amber-700 font-medium mt-1.5';
+        } else {
+          phStatus.textContent = 'Cenderung Basa';
+          phStatus.className = 'text-[11px] text-amber-700 font-medium mt-1.5';
+        }
+
+        document.getElementById('val-temp').textContent = Number(s.temp).toFixed(1);
+        document.getElementById('bar-temp').style.width = `${clamp((s.temp / 50) * 100, 0, 100)}%`;
+        document.getElementById('lbl-last-seen').textContent = formatTimeShort(new Date());
+
+        // Quick controls (Overview)
+        const isAuto = c.mode === 'auto';
+        document.getElementById('ov-mode-pill').textContent = isAuto ? 'AUTO' : 'MANUAL';
+        document.getElementById('ov-mode-pill').className = `px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${isAuto ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+
+        document.getElementById('ov-btn-auto').className = `py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${isAuto ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}`;
+        document.getElementById('ov-btn-manual').className = `py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${!isAuto ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}`;
+
+        document.getElementById('ov-toggle-water-txt').textContent = c.water_pump ? 'ON' : 'OFF';
+        document.getElementById('ov-toggle-water-txt').className = `px-2 py-0.5 rounded-md font-bold ${c.water_pump ? 'bg-sky-600 text-white' : 'bg-slate-200 text-slate-700'}`;
+
+        document.getElementById('ov-toggle-fert-txt').textContent = c.fertilizer_pump ? 'ON' : 'OFF';
+        document.getElementById('ov-toggle-fert-txt').className = `px-2 py-0.5 rounded-md font-bold ${c.fertilizer_pump ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}`;
+
+        const stopM = stopMoistureThreshold();
+        document.getElementById('ov-stop-moisture').textContent = `${stopM}%`;
+
+        // Pumps tab
+        document.getElementById('pm-btn-auto').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${isAuto ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+        document.getElementById('pm-btn-manual').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${!isAuto ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+
+        document.getElementById('pm-water-badge').textContent = c.water_pump ? 'MENYALA' : 'MATI';
+        document.getElementById('pm-water-badge').className = `px-2.5 py-1 rounded-full text-xs font-bold ${c.water_pump ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-700'}`;
+        document.getElementById('pm-fert-badge').textContent = c.fertilizer_pump ? 'MENYALA' : 'MATI';
+        document.getElementById('pm-fert-badge').className = `px-2.5 py-1 rounded-full text-xs font-bold ${c.fertilizer_pump ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`;
+
+        document.getElementById('pm-water-on').disabled = !state.status.water_tank_ok;
+        document.getElementById('btn-sim-tank').textContent = state.status.water_tank_ok ? 'Simulasi: Kosongkan Tandon' : 'Simulasi: Isi Tandon';
+        document.getElementById('pm-fert-limit').textContent = `${c.fert_duration_sec} dtk`;
+
+        // Cooldown & timeout displays
+        const wCdLeft = Math.max(0, Math.ceil((state.sim.waterCooldownUntil - now) / 1000));
+        document.getElementById('pm-water-cd').textContent = wCdLeft > 0 ? `Tunggu ${wCdLeft} dtk` : 'Siap';
+
+        const fCdLeft = Math.max(0, Math.ceil((state.sim.fertCooldownUntil - now) / 1000));
+        if (c.fertilizer_pump && state.sim.fertStartedAt > 0) {
+          const runSec = Math.max(0, c.fert_duration_sec - Math.floor((now - state.sim.fertStartedAt) / 1000));
+          document.getElementById('pm-fert-timer').textContent = `Auto-stop dlm ${runSec} dtk`;
+        } else if (fCdLeft > 0) {
+          document.getElementById('pm-fert-timer').textContent = `Cooldown ${fCdLeft} dtk`;
+        } else {
+          document.getElementById('pm-fert-timer').textContent = 'Siap';
+        }
+
+        // Control sliders readout sync (if not currently dragging)
+        document.getElementById('dsp-target-moisture').textContent = c.target_moisture;
+        document.getElementById('dsp-stop-moisture').textContent = stopM;
+        document.getElementById('dsp-target-n').textContent = c.target_n;
+        document.getElementById('dsp-fert-dur').textContent = c.fert_duration_sec;
+        document.getElementById('dsp-cooldown').textContent = c.cooldown_sec;
+
+        // Rover tab
+        const cmdText = (car.cmd || 'stop').toUpperCase();
+        const cmdEl = document.getElementById('rc-cmd-display');
+        cmdEl.textContent = cmdText;
+        cmdEl.className = `text-xl sm:text-2xl font-extrabold tracking-widest mt-0.5 ${cmdText === 'STOP' ? 'text-slate-400' : 'text-emerald-400'}`;
+        document.getElementById('rc-speed-val').textContent = `${car.speed} / 255`;
+        document.getElementById('patrol-pos').textContent = car.pos || 'A1';
+        document.getElementById('patrol-status').textContent = state.patrol.running ? 'Sedang Patroli...' : 'Siaga';
+        document.getElementById('patrol-count').textContent = `${state.patrol.route.length} titik`;
+        document.getElementById('btn-start-patrol').classList.toggle('hidden', state.patrol.running);
+        document.getElementById('btn-stop-patrol').classList.toggle('hidden', !state.patrol.running);
+
+        // Toggle simulation-only helper visibility in Live mode
+        document.getElementById('sim-dry-row').classList.toggle('hidden', state.liveMode);
+
+        renderPatrolGrid();
+      }
+
+      function renderPatrolGrid() {
+        const grid = document.getElementById('patrol-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        GRID_ROWS.forEach((row) => {
+          GRID_COLS.forEach((col) => {
+            const cellId = `${row}${col}`;
+            const routeIdx = state.patrol.route.indexOf(cellId);
+            const isRoverHere = state.car.pos === cellId;
+            const reading = state.patrol.readings[cellId];
+
+            let cls = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+            if (isRoverHere) {
+              cls = 'bg-emerald-700 border-emerald-800 text-white shadow-md';
+            } else if (routeIdx >= 0) {
+              cls = 'bg-emerald-50 border-emerald-400 text-emerald-900 hover:bg-emerald-100';
+            } else if (reading) {
+              cls = 'bg-sky-50 border-sky-300 text-sky-900 hover:bg-sky-100';
+            }
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.cell = cellId;
+            btn.className = `grid-cell relative rounded-xl border-2 p-2.5 sm:p-3 text-left min-h-[72px] sm:min-h-[82px] flex flex-col justify-between cursor-pointer ${cls}`;
+            btn.innerHTML = `
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs sm:text-sm font-bold">${cellId}</span>
+                ${routeIdx >= 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isRoverHere ? 'bg-white/25 text-white' : 'bg-emerald-700 text-white'}">#${routeIdx + 1}</span>` : ''}
+              </div>
+              <div class="text-[10px] leading-tight ${isRoverHere ? 'text-emerald-100' : 'text-slate-500'}">
+                ${isRoverHere ? 'ROVER' : reading ? `${reading.m}% • N:${reading.n}` : 'Belum diukur'}
+              </div>
+            `;
+            btn.addEventListener('click', () => toggleWaypoint(cellId));
+            grid.appendChild(btn);
+          });
+        });
+
+        const chips = document.getElementById('patrol-route-chips');
+        if (state.patrol.route.length === 0) {
+          chips.innerHTML = '<span class="text-slate-400 italic">Pilih petak di peta atau klik Preset Zig-Zag</span>';
+        } else {
+          chips.innerHTML = state.patrol.route.map((id, i) =>
+            `<span class="px-2 py-0.5 rounded-md font-semibold ${state.patrol.running && i === state.patrol.index ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">${id}</span>`
+          ).join('');
+        }
+      }
+
+      function renderLogs() {
+        const tbody = document.getElementById('log-table-body');
+        const badge = document.getElementById('log-count-badge');
+        if (badge) badge.textContent = state.logs.length;
+        if (!tbody) return;
+        if (state.logs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada aktivitas tercatat.</td></tr>';
+          return;
+        }
+        const catStyles = {
+          SAFETY: 'bg-red-100 text-red-800',
+          FAILSAFE: 'bg-amber-100 text-amber-800',
+          AUTO: 'bg-sky-100 text-sky-800',
+          POMPA: 'bg-emerald-100 text-emerald-800',
+          ROVER: 'bg-indigo-100 text-indigo-800',
+          SISTEM: 'bg-slate-200 text-slate-700'
+        };
+        tbody.innerHTML = state.logs.map((item) => `
+          <tr>
+            <td class="py-2 pr-3 font-mono text-slate-500 whitespace-nowrap">${item.time}</td>
+            <td class="py-2 pr-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${catStyles[item.category] || catStyles.SISTEM}">${item.category}</span>
+            </td>
+            <td class="py-2 text-slate-800">${item.message}</td>
+          </tr>
+        `).join('');
+      }
+
+      // ================== COMMAND DISPATCH (SIM OR FIREBASE) ==================
+      function sendControlUpdate(patch) {
+        Object.assign(state.control, patch);
+        if (state.liveMode && state.fbHandle) {
+          state.fbHandle.updateControl(patch).catch((err) => {
+            showToast('Gagal kirim kontrol ke Firebase: ' + err.message, 'danger');
+          });
+        }
+        renderAll();
+      }
+
+      function sendCarCommand(cmd, speed = state.car.speed) {
+        const cleanCmd = cmd || 'stop';
+        const cleanSpeed = clamp(Number(speed), 0, 255);
+        state.car.cmd = cleanCmd;
+        state.car.speed = cleanSpeed;
+        state.car.last_seen = Math.floor(Date.now() / 1000);
+        if (cleanCmd !== 'stop') {
+          state.sim.lastCmdHeartbeat = Date.now();
+          state.sim.disconnectSim = false;
+        }
+        if (state.liveMode && state.fbHandle) {
+          state.fbHandle.updateCar({ cmd: cleanCmd, speed: cleanSpeed, last_seen: state.car.last_seen }).catch(() => {});
+        }
+        renderAll();
+      }
+
+      function setMode(newMode) {
+        if (state.control.mode === newMode) return;
+        sendControlUpdate({ mode: newMode });
+        addLog('SISTEM', `Mode kontrol diubah menjadi ${newMode.toUpperCase()}.`);
+        showToast(`Mode ${newMode.toUpperCase()} aktif.`, 'info');
+      }
+
+      function setWaterPump(on) {
+        if (on && !state.status.water_tank_ok) {
+          addLog('SAFETY', 'Pompa air ditolak: tandon kosong (float switch).');
+          showToast('Tandon air kosong! Tidak dapat menyalakan pompa.', 'danger');
+          return;
+        }
+        if (on && state.control.mode === 'auto') {
+          sendControlUpdate({ mode: 'manual' });
+          addLog('SISTEM', 'Beralih ke mode MANUAL untuk kontrol pompa air.');
+        }
+        if (!on && state.control.water_pump) {
+          state.sim.waterCooldownUntil = Date.now() + state.control.cooldown_sec * 1000;
+        }
+        sendControlUpdate({ water_pump: on });
+        addLog('POMPA', `Pompa air ${on ? 'DINYALAKAN' : 'DIMATIKAN'}.`);
+      }
+
+      function setFertPump(on) {
+        const now = Date.now();
+        if (on && now < state.sim.fertCooldownUntil) {
+          const wait = Math.ceil((state.sim.fertCooldownUntil - now) / 1000);
+          showToast(`Pompa pupuk sedang cooldown (${wait} dtk tersisa).`, 'warning');
+          return;
+        }
+        if (on && state.control.mode === 'auto') {
+          sendControlUpdate({ mode: 'manual' });
+          addLog('SISTEM', 'Beralih ke mode MANUAL untuk injeksi pupuk.');
+        }
+        if (on) {
+          state.sim.fertStartedAt = now;
+          addLog('POMPA', `Pompa pupuk DINYALAKAN (timeout maks ${state.control.fert_duration_sec} dtk).`);
+        } else {
+          if (state.control.fertilizer_pump) {
+            state.sim.fertCooldownUntil = now + state.control.cooldown_sec * 1000;
+          }
+          addLog('POMPA', 'Pompa pupuk DIMATIKAN.');
+        }
+        sendControlUpdate({ fertilizer_pump: on });
+      }
+
+      // ================== PATROL LOGIC ==================
+      function toggleWaypoint(cellId) {
+        if (state.patrol.running) {
+          showToast('Hentikan patroli dulu sebelum mengubah rute.', 'warning');
+          return;
+        }
+        const idx = state.patrol.route.indexOf(cellId);
+        if (idx >= 0) {
+          state.patrol.route.splice(idx, 1);
+        } else {
+          state.patrol.route.push(cellId);
+        }
+        renderAll();
+      }
+
+      function startPatrol() {
+        if (state.patrol.route.length === 0) {
+          showToast('Pilih minimal 1 petak rute atau gunakan Preset Zig-Zag.', 'warning');
+          return;
+        }
+        state.patrol.running = true;
+        state.patrol.index = 0;
+        addLog('ROVER', `Patroli otomatis dimulai (${state.patrol.route.length} titik).`);
+        if (state.liveMode && state.fbHandle) {
+          state.fbHandle.updateCar({ mode: 'auto', auto_running: true }).catch(() => {});
+        }
+        stepPatrol();
+      }
+
+      function stepPatrol() {
+        if (!state.patrol.running) return;
+        const target = state.patrol.route[state.patrol.index];
+        state.car.pos = target;
+        state.car.cmd = 'forward';
+        renderAll();
+
+        if (state.liveMode && state.fbHandle) {
+          state.fbHandle.updateCar({ pos: target, cmd: 'stop', auto_running: true }).catch(() => {});
+        }
+
+        // Simulate reading arrival after 1.6s
+        state.patrol.timer = setTimeout(() => {
+          if (!state.patrol.running) return;
+          state.car.cmd = 'stop';
+          const m = Number(clamp(state.sensor.moisture + (Math.random() * 6 - 3), 20, 92).toFixed(1));
+          const n = Math.round(clamp(state.sensor.nitrogen + (Math.random() * 8 - 4), 15, 95));
+          state.patrol.readings[target] = { m, n };
+          addLog('ROVER', `Titik ${target} diukur — Kelembapan ${m}%, N: ${n} mg/kg.`);
+
+          state.patrol.index += 1;
+          if (state.patrol.index >= state.patrol.route.length) {
+            stopPatrol(true);
+          } else {
+            renderAll();
+            state.patrol.timer = setTimeout(stepPatrol, 900);
+          }
+        }, 1600);
+      }
+
+      function stopPatrol(completed = false) {
+        if (state.patrol.timer) {
+          clearTimeout(state.patrol.timer);
+          state.patrol.timer = null;
+        }
+        state.patrol.running = false;
+        state.car.cmd = 'stop';
+        if (state.liveMode && state.fbHandle) {
+          state.fbHandle.updateCar({ mode: 'manual', cmd: 'stop', auto_running: false }).catch(() => {});
+        }
+        addLog('ROVER', completed ? 'Patroli otomatis selesai untuk semua titik.' : 'Patroli otomatis dihentikan.');
+        if (completed) showToast('Patroli otomatis selesai!', 'success');
+        renderAll();
+      }
+
+      // ================== SIMULATION LOOP ==================
+      // 1. Fast safety loop (every 200ms) for rover 800ms failsafe & fertilizer timeout
+      setInterval(() => {
+        const now = Date.now();
+
+        // Failsafe rover 800ms
+        if (state.car.cmd !== 'stop' && !state.patrol.running) {
+          if (state.sim.disconnectSim || (now - state.sim.lastCmdHeartbeat > 800)) {
+            state.car.cmd = 'stop';
+            const badge = document.getElementById('rover-failsafe-badge');
+            if (badge) {
+              badge.textContent = 'FAILSAFE: STOP (>800ms)';
+              badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-100 text-red-700 border border-red-200';
+              setTimeout(() => {
+                badge.textContent = 'Failsafe 800ms: Siap';
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+              }, 2200);
+            }
+            addLog('FAILSAFE', 'Rover STOP otomatis (timeout perintah > 800ms).');
+            renderAll();
+          }
+        }
+
+        // Anti-overdose fertilizer pump timeout
+        if (state.control.fertilizer_pump && state.sim.fertStartedAt > 0) {
+          const elapsed = now - state.sim.fertStartedAt;
+          if (elapsed >= state.control.fert_duration_sec * 1000) {
+            state.sim.fertCooldownUntil = now + state.control.cooldown_sec * 1000;
+            state.sim.fertStartedAt = 0;
+            sendControlUpdate({ fertilizer_pump: false });
+            addLog('SAFETY', `Pompa pupuk dimatikan (timeout ${state.control.fert_duration_sec} dtk tercapai). Cooldown ${state.control.cooldown_sec} dtk.`);
+            showToast('Pompa pupuk berhenti otomatis (anti-overdosis).', 'warning');
+          }
+        }
+
+        // Tank empty safeguard
+        if (!state.status.water_tank_ok && state.control.water_pump) {
+          sendControlUpdate({ water_pump: false });
+          addLog('SAFETY', 'Pompa air dimatikan paksa (tandon kosong!).');
+          showToast('Tandon kosong! Pompa air dimatikan.', 'danger');
+        }
+
+        // Update countdown text smoothly
+        if (state.activeTab === 'pumps') renderAll();
+      }, 200);
+
+      // 2. Sensor telemetry & AUTO hysteresis loop (every 3000ms in Sim mode)
+      setInterval(() => {
+        if (state.liveMode) return; // Live mode is driven by Firebase onValue()
+        const now = Date.now();
+
+        // Drift moisture naturally or increase when water pump ON
+        let m = state.sensor.moisture;
+        if (state.control.water_pump) {
+          m += 2.6 + Math.random() * 1.4;
+        } else {
+          m += (Math.random() * 1.4 - 0.9);
+        }
+        state.sensor.moisture = Number(clamp(m, 12, 95).toFixed(1));
+
+        // Nitrogen shifts
+        let n = state.sensor.nitrogen;
+        if (state.control.fertilizer_pump) {
+          n += 3 + Math.random() * 2;
+        } else {
+          n += (Math.random() * 1.2 - 0.65);
+        }
+        state.sensor.nitrogen = Math.round(clamp(n, 10, 115));
+
+        state.sensor.phosphorus = Math.round(clamp(state.sensor.phosphorus + (Math.random() * 2 - 1), 10, 80));
+        state.sensor.potassium = Math.round(clamp(state.sensor.potassium + (Math.random() * 2 - 1), 15, 100));
+        state.sensor.ph = Number(clamp(state.sensor.ph + (Math.random() * 0.2 - 0.1), 5.0, 8.2).toFixed(1));
+        state.sensor.temp = Number(clamp(state.sensor.temp + (Math.random() * 0.6 - 0.3), 22.0, 36.0).toFixed(1));
+        state.sensor.last_seen = Math.floor(now / 1000);
+
+        // AUTO logic with hysteresis matching ESP32-2 firmware
+        if (state.control.mode === 'auto') {
+          const stopM = stopMoistureThreshold();
+          if (!state.control.water_pump && state.status.water_tank_ok && now >= state.sim.waterCooldownUntil && state.sensor.moisture < state.control.target_moisture) {
+            state.control.water_pump = true;
+            addLog('AUTO', `Pompa air NYALA (kelembapan ${state.sensor.moisture}% < ${state.control.target_moisture}%).`);
+          } else if (state.control.water_pump && state.sensor.moisture >= stopM) {
+            state.control.water_pump = false;
+            state.sim.waterCooldownUntil = now + state.control.cooldown_sec * 1000;
+            addLog('AUTO', `Pompa air MATI (histeresis tercapai: ${state.sensor.moisture}% ≥ ${stopM}%).`);
+          }
+
+          if (!state.control.fertilizer_pump && now >= state.sim.fertCooldownUntil && state.sensor.nitrogen < state.control.target_n) {
+            state.control.fertilizer_pump = true;
+            state.sim.fertStartedAt = now;
+            addLog('AUTO', `Pompa pupuk NYALA (N=${state.sensor.nitrogen} < target ${state.control.target_n}).`);
+          }
+        }
+
+        pushChartPoint();
+        renderAll();
+      }, 3000);
+
+      // ================== FIREBASE LIVE CONNECTOR ==================
+      async function connectFirebase(cfg) {
+        const errBox = document.getElementById('fb-error-box');
+        errBox.classList.add('hidden');
+        if (!cfg.apiKey || !cfg.databaseURL || !cfg.projectId) {
+          errBox.textContent = 'Lengkapi minimal Web API Key, Database URL, dan Project ID.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const [{ initializeApp }, { getAuth, signInAnonymously }, { getDatabase, ref, onValue, update }] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')
+          ]);
+
+          const app = initializeApp(cfg, 'sg-' + Date.now());
+          const auth = getAuth(app);
+          const db = getDatabase(app);
+          await signInAnonymously(auth);
+
+          onValue(ref(db, 'greenhouse'), (snapshot) => {
+            const data = snapshot.val();
+            if (!data) return;
+            if (data.sensor) Object.assign(state.sensor, data.sensor);
+            if (data.control) Object.assign(state.control, data.control);
+            if (data.car) Object.assign(state.car, data.car);
+            if (data.status) Object.assign(state.status, data.status);
+            pushChartPoint();
+            renderAll();
+          });
+
+          state.fbHandle = {
+            updateControl: (patch) => update(ref(db, 'greenhouse/control'), patch),
+            updateCar: (patch) => update(ref(db, 'greenhouse/car'), patch)
+          };
+          state.liveMode = true;
+          saveConfigLocal(cfg);
+          addLog('SISTEM', 'Berhasil terhubung ke Firebase Realtime Database (Live).');
+          showToast('Terhubung ke Firebase Live!', 'success');
+          document.getElementById('config-modal').classList.add('hidden');
+          renderAll();
+        } catch (err) {
+          errBox.textContent = `Gagal terhubung ke Firebase: ${err && err.message ? err.message : err}`;
+          errBox.classList.remove('hidden');
+        }
+      }
+
+      // ================== EVENT LISTENERS ==================
+      // Tab switching
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `tab-${tabId}`);
+        });
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabId;
+          btn.className = `tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm border-b-2 transition cursor-pointer ${active ? 'font-semibold border-emerald-700 text-emerald-800' : 'font-medium border-transparent text-slate-600 hover:text-slate-900'}`;
+        });
+        if (tabId === 'overview' && sensorChart) {
+          setTimeout(() => sensorChart.resize(), 50);
+        }
+        renderAll();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-goto-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+      });
+
+      // Mode & quick pump toggles
+      document.getElementById('ov-btn-auto').addEventListener('click', () => setMode('auto'));
+      document.getElementById('ov-btn-manual').addEventListener('click', () => setMode('manual'));
+      document.getElementById('pm-btn-auto').addEventListener('click', () => setMode('auto'));
+      document.getElementById('pm-btn-manual').addEventListener('click', () => setMode('manual'));
+
+      document.getElementById('ov-toggle-water').addEventListener('click', () => setWaterPump(!state.control.water_pump));
+      document.getElementById('ov-toggle-fert').addEventListener('click', () => setFertPump(!state.control.fertilizer_pump));
+      document.getElementById('pm-water-on').addEventListener('click', () => setWaterPump(true));
+      document.getElementById('pm-water-off').addEventListener('click', () => setWaterPump(false));
+      document.getElementById('pm-fert-on').addEventListener('click', () => setFertPump(true));
+      document.getElementById('pm-fert-off').addEventListener('click', () => setFertPump(false));
+
+      // Tank simulate toggle & banner refill
+      document.getElementById('btn-sim-tank').addEventListener('click', () => {
+        state.status.water_tank_ok = !state.status.water_tank_ok;
+        addLog('SAFETY', state.status.water_tank_ok ? 'Tandon air terisi kembali.' : 'Tandon air disimulasikan KOSONG.');
+        if (!state.status.water_tank_ok && state.control.water_pump) {
+          sendControlUpdate({ water_pump: false });
+        }
+        renderAll();
+      });
+      document.getElementById('btn-refill-banner').addEventListener('click', () => {
+        state.status.water_tank_ok = true;
+        addLog('SISTEM', 'Tandon air diisi ulang.');
+        renderAll();
+      });
+
+      // Sim quick triggers
+      document.getElementById('btn-sim-dry').addEventListener('click', () => {
+        state.sensor.moisture = Math.max(15, state.control.target_moisture - 14);
+        addLog('SISTEM', `Simulasi tanah kering disetel ke ${state.sensor.moisture}%.`);
+        pushChartPoint();
+        renderAll();
+      });
+      document.getElementById('btn-sim-low-n').addEventListener('click', () => {
+        state.sensor.nitrogen = Math.max(10, state.control.target_n - 12);
+        addLog('SISTEM', `Simulasi kurang Nitrogen disetel ke ${state.sensor.nitrogen} mg/kg.`);
+        pushChartPoint();
+        renderAll();
+      });
+
+      // Control parameter sliders
+      const inpM = document.getElementById('inp-target-moisture');
+      const inpN = document.getElementById('inp-target-n');
+      const inpF = document.getElementById('inp-fert-dur');
+      const inpC = document.getElementById('inp-cooldown');
+
+      inpM.addEventListener('input', () => {
+        state.control.target_moisture = Number(inpM.value);
+        renderAll();
+      });
+      inpN.addEventListener('input', () => {
+        state.control.target_n = Number(inpN.value);
+        renderAll();
+      });
+      inpF.addEventListener('input', () => {
+        state.control.fert_duration_sec = Number(inpF.value);
+        renderAll();
+      });
+      inpC.addEventListener('input', () => {
+        state.control.cooldown_sec = Number(inpC.value);
+        renderAll();
+      });
+
+      document.getElementById('btn-save-control').addEventListener('click', () => {
+        sendControlUpdate({
+          target_moisture: Number(inpM.value),
+          target_n: Number(inpN.value),
+          fert_duration_sec: Number(inpF.value),
+          cooldown_sec: Number(inpC.value)
+        });
+        addLog('SISTEM', `Parameter disimpan (Target Moist: ${inpM.value}%, N: ${inpN.value}, Pupuk: ${inpF.value}dtk, Cooldown: ${inpC.value}dtk).`);
+        showToast('Parameter kontrol tersimpan.', 'success');
+      });
+
+      // RC Remote hold-to-move buttons + heartbeat
+      let activeHoldTimer = null;
+      let activeHoldBtn = null;
+
+      function startHoldCommand(cmd, btn) {
+        if (state.patrol.running) stopPatrol(false);
+        activeHoldBtn = btn;
+        if (btn) btn.classList.add('active');
+        sendCarCommand(cmd, state.car.speed);
+        if (activeHoldTimer) clearInterval(activeHoldTimer);
+        activeHoldTimer = setInterval(() => {
+          sendCarCommand(cmd, state.car.speed);
+        }, 300);
+      }
+
+      function stopHoldCommand() {
+        if (activeHoldTimer) {
+          clearInterval(activeHoldTimer);
+          activeHoldTimer = null;
+        }
+        if (activeHoldBtn) {
+          activeHoldBtn.classList.remove('active');
+          activeHoldBtn = null;
+        }
+        if (state.car.cmd !== 'stop' && !state.patrol.running) {
+          sendCarCommand('stop', state.car.speed);
+        }
+      }
+
+      document.querySelectorAll('.rc-btn').forEach((btn) => {
+        const cmd = btn.dataset.cmd;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          btn.setPointerCapture && btn.setPointerCapture(e.pointerId);
+          startHoldCommand(cmd, btn);
+        });
+        btn.addEventListener('pointerup', stopHoldCommand);
+        btn.addEventListener('pointercancel', stopHoldCommand);
+        btn.addEventListener('pointerleave', () => {
+          if (activeHoldBtn === btn) stopHoldCommand();
+        });
+      });
+
+      document.getElementById('rc-speed-slider').addEventListener('input', (e) => {
+        state.car.speed = Number(e.target.value);
+        document.getElementById('rc-speed-val').textContent = `${state.car.speed} / 255`;
+      });
+
+      document.getElementById('btn-emergency-stop').addEventListener('click', () => {
+        if (state.patrol.running) stopPatrol(false);
+        stopHoldCommand();
+        sendCarCommand('stop', state.car.speed);
+        addLog('SAFETY', 'Emergency STOP ditekan! Motor L298N dihentikan.');
+        showToast('EMERGENCY STOP aktif!', 'danger');
+      });
+
+      document.getElementById('btn-sim-disconnect').addEventListener('click', () => {
+        if (state.car.cmd === 'stop') {
+          startHoldCommand('forward', document.querySelector('[data-cmd="forward"]'));
+          setTimeout(() => {
+            if (activeHoldTimer) { clearInterval(activeHoldTimer); activeHoldTimer = null; }
+            if (activeHoldBtn) { activeHoldBtn.classList.remove('active'); activeHoldBtn = null; }
+            state.sim.disconnectSim = true;
+            showToast('Koneksi WiFi terputus (simulasi). Menunggu failsafe...', 'warning');
+          }, 250);
+        } else {
+          if (activeHoldTimer) { clearInterval(activeHoldTimer); activeHoldTimer = null; }
+          state.sim.disconnectSim = true;
+          showToast('Koneksi WiFi terputus (simulasi). Menunggu failsafe...', 'warning');
+        }
+      });
+
+      // Keyboard WASD / Arrows + Space
+      const keyMap = {
+        KeyW: 'forward', ArrowUp: 'forward',
+        KeyS: 'backward', ArrowDown: 'backward',
+        KeyA: 'left', ArrowLeft: 'left',
+        KeyD: 'right', ArrowRight: 'right'
+      };
+      const pressedKeys = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.code === 'Space' && state.activeTab === 'rover') {
+          e.preventDefault();
+          stopHoldCommand();
+          if (state.patrol.running) stopPatrol(false);
+          sendCarCommand('stop', state.car.speed);
+          return;
+        }
+        const cmd = keyMap[e.code];
+        if (!cmd || state.activeTab !== 'rover') return;
+        e.preventDefault();
+        if (pressedKeys.has(e.code)) return;
+        pressedKeys.add(e.code);
+        const btn = document.querySelector(`.rc-btn[data-cmd="${cmd}"]`);
+        startHoldCommand(cmd, btn);
+      });
+      window.addEventListener('keyup', (e) => {
+        const cmd = keyMap[e.code];
+        if (!cmd) return;
+        pressedKeys.delete(e.code);
+        if (pressedKeys.size === 0) stopHoldCommand();
+      });
+
+      // Patrol buttons
+      document.getElementById('btn-preset-zigzag').addEventListener('click', () => {
+        if (state.patrol.running) return;
+        state.patrol.route = [...ZIGZAG_PRESET];
+        addLog('ROVER', 'Preset rute Zig-Zag A1–C4 dimuat.');
+        renderAll();
+      });
+      document.getElementById('btn-clear-route').addEventListener('click', () => {
+        if (state.patrol.running) stopPatrol(false);
+        state.patrol.route = [];
+        state.patrol.readings = {};
+        renderAll();
+      });
+      document.getElementById('btn-start-patrol').addEventListener('click', startPatrol);
+      document.getElementById('btn-stop-patrol').addEventListener('click', () => stopPatrol(false));
+
+      // Logs actions
+      document.getElementById('btn-clear-logs').addEventListener('click', () => {
+        state.logs = [];
+        renderLogs();
+      });
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const header = 'Waktu,Kategori,Keterangan\n';
+        const rows = state.logs.map((l) => `"${l.time}","${l.category}","${l.message.replace(/"/g, '""')}"`).join('\n');
+        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'smart_greenhouse_logs.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Log diekspor ke CSV.', 'success');
+      });
+
+      // Config modal
+      const modal = document.getElementById('config-modal');
+      function openModal() {
+        const saved = loadConfigLocal();
+        if (saved) {
+          document.getElementById('fb-api-key').value = saved.apiKey || '';
+          document.getElementById('fb-auth-domain').value = saved.authDomain || '';
+          document.getElementById('fb-db-url').value = saved.databaseURL || '';
+          document.getElementById('fb-project-id').value = saved.projectId || '';
+        }
+        document.getElementById('rtdb-json-preview').textContent = JSON.stringify(RTDB_TEMPLATE, null, 2);
+        modal.classList.remove('hidden');
+      }
+      document.getElementById('btn-open-config').addEventListener('click', openModal);
+      document.getElementById('btn-mode-badge').addEventListener('click', openModal);
+      document.getElementById('btn-close-config').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-connect-fb').addEventListener('click', () => {
+        connectFirebase({
+          apiKey: document.getElementById('fb-api-key').value.trim(),
+          authDomain: document.getElementById('fb-auth-domain').value.trim(),
+          databaseURL: document.getElementById('fb-db-url').value.trim(),
+          projectId: document.getElementById('fb-project-id').value.trim()
+        });
+      });
+
+      document.getElementById('btn-use-sim').addEventListener('click', () => {
+        state.liveMode = false;
+        state.fbHandle = null;
+        modal.classList.add('hidden');
+        addLog('SISTEM', 'Beralih ke mode Simulasi interaktif.');
+        showToast('Mode Simulasi aktif.', 'info');
+        renderAll();
+      });
+
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        copyText(JSON.stringify(RTDB_TEMPLATE, null, 2));
+      });
+
+      // ================== THEME TOGGLE (LIGHT / DARK) ==================
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        const moonIcon = document.getElementById('theme-icon-moon');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const lbl = document.getElementById('theme-label');
+        if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+        if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+        if (lbl) lbl.textContent = isDark ? 'Terang' : 'Gelap';
+        if (sensorChart) {
+          sensorChart.options.scales.x.ticks.color = isDark ? '#94a3b8' : '#64748b';
+          sensorChart.options.scales.y.ticks.color = isDark ? '#94a3b8' : '#64748b';
+          sensorChart.options.scales.y.grid.color = isDark ? '#1f332c' : '#f1f5f9';
+          sensorChart.update('none');
+        }
+        try {
+          localStorage.setItem('sg_theme', mode);
+        } catch (e) {}
+      }
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        showToast(next === 'dark' ? 'Tema Gelap diaktifkan.' : 'Tema Terang diaktifkan.', 'info');
+      });
+
+      // ================== INIT ==================
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      initChart();
+      try {
+        const savedTheme = localStorage.getItem('sg_theme');
+        if (savedTheme === 'dark') applyTheme('dark');
+      } catch (e) {}
+      addLog('SISTEM', 'Dashboard Smart Greenhouse aktif (Mode Simulasi).');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
